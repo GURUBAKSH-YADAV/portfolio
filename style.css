@@ -1,0 +1,414 @@
+/* ---------- Variables: defined once, reused everywhere ---------- */
+:root {
+  --bg-color: #24080C;
+  --surface-color: #360E15;
+  --text-color: #F7F3EE;
+  --accent-color: #D8A46F;
+  --font-main: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-main);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  background-image: radial-gradient(ellipse at 50% 0%, var(--surface-color) 0%, var(--bg-color) 65%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: var(--accent-color);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/* ---------- Header / Navbar ---------- */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background-color: color-mix(in srgb, var(--bg-color) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--accent-color);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text-color);
+}
+
+.brand strong {
+  color: var(--accent-color);
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+}
+
+.brand span {
+  font-size: 1rem;
+}
+
+nav ul {
+  display: flex;
+  gap: 1.75rem;
+}
+
+nav a {
+  color: var(--text-color);
+  text-decoration: none;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+nav a:hover {
+  color: var(--accent-color);
+  border-bottom-color: var(--accent-color);
+}
+
+/* ---------- Layout ---------- */
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+section {
+  padding: 5rem 0;
+  scroll-margin-top: 4.5rem; /* keeps headings clear of the sticky header */
+}
+
+section + section {
+  border-top: 1px solid var(--accent-color);
+}
+
+h2 {
+  font-size: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* ---------- About ---------- */
+#about {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+}
+
+/* Circular emblem: gold ring text around the GY avatar */
+.emblem {
+  position: relative;
+  flex-shrink: 0;
+  width: 240px;
+  height: 240px;
+  margin: 0;
+  border: 1px solid var(--accent-color);
+  border-radius: 50%;
+  background-color: var(--surface-color);
+  box-shadow: 0 0 45px color-mix(in srgb, var(--accent-color) 25%, transparent);
+  animation: fade-up 0.9s ease both;
+}
+
+.emblem svg {
+  animation: spin 60s linear infinite;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.emblem text {
+  fill: var(--accent-color);
+  font-family: var(--font-main);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.emblem img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--accent-color);
+  object-fit: cover;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent-color) 40%, transparent);
+}
+
+#about article {
+  animation: fade-up 0.9s ease 0.15s both;
+}
+
+#about h1 {
+  font-size: 3rem;
+}
+
+.subtitle {
+  margin-top: 0.75rem;
+  font-size: 1.15rem;
+}
+
+.motto {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.bio {
+  margin-top: 1.5rem;
+  max-width: 40rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+
+.pills li {
+  padding: 0.25rem 0.9rem;
+  border: 1px solid var(--accent-color);
+  border-radius: 999px;
+  background-color: var(--surface-color);
+  font-size: 0.9rem;
+}
+
+/* ---------- Projects ---------- */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.cards li {
+  flex: 1 1 100%;
+  display: flex;
+}
+
+/* 2 cards per row on tablets, 3 on desktop (5 cards = 3 + 2) */
+@media (min-width: 700px) {
+  .cards li {
+    flex: 0 1 calc((100% - 1.5rem) / 2);
+  }
+}
+
+@media (min-width: 960px) {
+  .cards li {
+    flex: 0 1 calc((100% - 3rem) / 3);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.75rem;
+  background-image: linear-gradient(160deg, var(--surface-color), var(--bg-color));
+  border: 1px solid var(--accent-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5),
+              0 0 22px color-mix(in srgb, var(--accent-color) 28%, transparent);
+}
+
+.card h3 {
+  font-size: 1.35rem;
+  color: var(--accent-color);
+}
+
+.card p {
+  flex-grow: 1; /* pushes the link to the bottom so all cards line up */
+}
+
+.card a {
+  font-weight: 700;
+  text-decoration: none;
+  align-self: flex-start;
+  transition: letter-spacing 0.25s ease;
+}
+
+.card a:hover {
+  letter-spacing: 0.04em;
+}
+
+.card a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Contact ---------- */
+#contact {
+  margin: 2rem 0 5rem;
+  padding: 3.5rem 2rem;
+  text-align: center;
+  background-image: linear-gradient(160deg, var(--surface-color), var(--bg-color));
+  border: 1px solid var(--accent-color);
+  border-radius: 16px;
+}
+
+#contact > p {
+  margin-inline: auto;
+}
+
+#contact h2 {
+  margin-bottom: 1rem;
+}
+
+#contact > p {
+  max-width: 36rem;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.contact-links a {
+  display: inline-block;
+  padding: 0.7rem 1.6rem;
+  border: 1px solid var(--accent-color);
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.contact-links a:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-color);
+}
+
+/* ---------- Footer ---------- */
+footer {
+  padding: 2rem;
+  text-align: center;
+  font-size: 0.9rem;
+  background-color: var(--surface-color);
+  border-top: 1px solid var(--accent-color);
+}
+
+/* ---------- Motion (CSS only) ---------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards fade in as they scroll into view (supported browsers only) */
+@supports (animation-timeline: view()) {
+  .cards li {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+    padding: 0.75rem 1.25rem;
+  }
+
+  nav ul {
+    gap: 1.25rem;
+  }
+
+  main {
+    padding: 0 1.25rem;
+  }
+
+  section {
+    padding: 3.5rem 0;
+    scroll-margin-top: 6rem;
+  }
+
+  #about {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  #about h1 {
+    font-size: 2.2rem;
+  }
+
+  #contact {
+    padding: 2.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .emblem,
+  .emblem svg,
+  #about article,
+  .cards li {
+    animation: none;
+  }
+
+  .card,
+  .card a,
+  nav a,
+  .contact-links a {
+    transition: none;
+  }
+}
