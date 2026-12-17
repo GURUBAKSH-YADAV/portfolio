@@ -2,113 +2,273 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfolio of Gurubaksh Yadav, a Software Engineering student building practical systems across software, data and cloud.">
-  <title>Gurubaksh Yadav | Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio of Gurubaksh Yadav, a Software Engineering student building web applications, developer tools, data systems and security/AI prototypes.">
+  <meta name="theme-color" content="#24080C">
+  <title>Gurubaksh Yadav | Software Engineering Student</title>
   <link rel="stylesheet" href="style.css">
+  <!-- If JavaScript is off, keep the mobile menu and projects message usable -->
+  <noscript><style>#primary-nav { display: block !important; } #menu-toggle { display: none !important; }</style></noscript>
 </head>
 <body>
 
-  <header>
-    <a class="brand" href="#about" aria-label="GY, Gurubaksh Yadav">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ Header & Navigation ============ -->
+  <header class="site-header">
+    <a class="brand" href="#about" aria-label="GY, Gurubaksh Yadav, back to top">
       <strong>GY</strong>
       <span>Gurubaksh Yadav</span>
     </a>
-    <nav aria-label="Main navigation">
+
+    <!-- Hamburger: visible on mobile only, toggles .open on #primary-nav (see script.js) -->
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
       <ul>
         <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#credentials">Credentials</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
   </header>
 
-  <main>
-    <section id="about">
-      <figure class="emblem">
-        <svg viewBox="0 0 240 240" role="img" aria-label="CHARAIVETI, CHARAIVETI">
-          <defs>
-            <path id="ring-path" d="M 120,120 m -98,0 a 98,98 0 1,1 196,0 a 98,98 0 1,1 -196,0"></path>
-          </defs>
-          <text>
-            <textPath href="#ring-path" startOffset="0" textLength="610" lengthAdjust="spacing">CHARAIVETI, CHARAIVETI ✦ CHARAIVETI, CHARAIVETI ✦</textPath>
-          </text>
-        </svg>
-        <img src="images/avatar.png" alt="GY developer monogram for Gurubaksh Yadav" width="150" height="150">
-      </figure>
-      <article>
-        <h1>Gurubaksh Yadav</h1>
-        <p class="subtitle">Software Engineering Student · Building Practical Systems Across Software, Data &amp; Cloud</p>
-        <p class="motto">CHARAIVETI, CHARAIVETI</p>
-        <p class="bio">I’m a Software Engineering student passionate about building scalable web applications, data engineering pipelines, and cloud infrastructure. I learn by building—turning practical questions into working products across full-stack development, backend logic, data analytics, and DevOps.</p>
-        <ul class="pills" aria-label="Core stack">
-          <li>Python</li>
-          <li>C++</li>
-          <li>Next.js</li>
-          <li>React</li>
-          <li>Node.js</li>
-          <li>MongoDB</li>
-          <li>SQL</li>
-          <li>AWS</li>
-          <li>Git &amp; Linux</li>
-        </ul>
-      </article>
+  <main id="main">
+
+    <!-- ============ About ============ -->
+    <section id="about" aria-labelledby="about-title">
+      <div class="hero">
+        <figure class="emblem">
+          <svg viewBox="0 0 240 240" role="img" aria-label="CHARAIVETI, CHARAIVETI">
+            <defs>
+              <path id="ring-path" d="M 120,120 m -98,0 a 98,98 0 1,1 196,0 a 98,98 0 1,1 -196,0"></path>
+            </defs>
+            <text>
+              <textPath href="#ring-path" startOffset="0" textLength="610" lengthAdjust="spacing">CHARAIVETI, CHARAIVETI ✦ CHARAIVETI, CHARAIVETI ✦</textPath>
+            </text>
+          </svg>
+          <img src="images/avatar.png" alt="GY developer monogram for Gurubaksh Yadav" width="150" height="150">
+        </figure>
+
+        <article class="hero-copy">
+          <p class="eyebrow">Software Engineering Student</p>
+          <h1 id="about-title">Gurubaksh Yadav</h1>
+          <p class="lead">Software Engineering student building practical web applications, developer tools, data/analytics systems, and security/AI-oriented prototypes.</p>
+          <p class="closing">I learn by building: each project below started with a practical question and grew into a working application.</p>
+          <ul class="chips highlights" aria-label="Highlights">
+            <li>AWS Certified ×2</li>
+            <li>Smart India Hackathon 2026</li>
+            <li>IBM Db2 open-source PR</li>
+          </ul>
+          <ul class="cta-row" aria-label="Primary actions">
+            <li><a class="btn btn-primary" href="#projects">Explore My Projects</a></li>
+            <li><a class="btn btn-ghost" href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">View GitHub</a></li>
+            <li><a class="btn btn-ghost" href="#contact">Contact Me</a></li>
+          </ul>
+        </article>
+      </div>
     </section>
 
-    <section id="projects">
-      <h2>Projects</h2>
-      <ul class="cards">
-        <li>
+    <!-- ============ Skills ============ -->
+    <section id="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <p class="section-sub">The tools I work with, grouped by area.</p>
+      <ul class="skills-grid">
+        <li class="reveal">
           <article class="card">
-            <h3>PRAGYA</h3>
-            <p>A self-awareness and mind-training web application designed for thoughtful reflection and intentional choices.</p>
-            <a href="https://pragya-within.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo →</a>
+            <h3>Languages</h3>
+            <ul class="chips"><li>Python</li><li>C++</li><li>C</li><li>JavaScript</li><li>Java</li><li>Dart</li></ul>
           </article>
         </li>
-        <li>
+        <li class="reveal">
           <article class="card">
-            <h3>GitPulse</h3>
-            <p>Analyzes public GitHub repositories to generate an explainable Engineering Health Score and actionable insights.</p>
-            <a href="https://gitpulse-live.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo →</a>
+            <h3>Web Development</h3>
+            <ul class="chips"><li>Next.js</li><li>React</li><li>Node.js</li><li>MongoDB</li><li>HTML</li><li>CSS</li></ul>
           </article>
         </li>
-        <li>
+        <li class="reveal">
           <article class="card">
-            <h3>TATHYA</h3>
-            <p>Secure legal and investigation document management prototype with RBAC, SHA-256 integrity, and hash anchoring.</p>
-            <a href="https://github.com/AYUSHDUBEY24/TATHYA--sih26-" target="_blank" rel="noopener noreferrer">GitHub Repo →</a>
+            <h3>Data &amp; Analytics</h3>
+            <ul class="chips"><li>SQL</li><li>Power BI</li><li>Tableau</li></ul>
           </article>
         </li>
-        <li>
+        <li class="reveal">
           <article class="card">
-            <h3>OptiFlip</h3>
-            <p>Browser-based color vision simulator using webcam and canvas with multiple color-blindness modes and controls.</p>
-            <a href="https://optiflip.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo →</a>
-          </article>
-        </li>
-        <li>
-          <article class="card">
-            <h3>PAYLENS</h3>
-            <p>Client-side salary transparency tool breaking down Indian CTC into gross pay, taxes, and actual take-home salary.</p>
-            <a href="https://paylense-analytics.vercel.app/" target="_blank" rel="noopener noreferrer">Live Demo →</a>
+            <h3>Cloud &amp; DevOps</h3>
+            <ul class="chips"><li>AWS</li><li>Git</li><li>GitHub</li></ul>
           </article>
         </li>
       </ul>
     </section>
 
-    <section id="contact">
-      <h2>Let’s build something useful together.</h2>
-      <p>Open to conversations around software engineering, projects, and collaboration.</p>
+    <!-- ============ Projects (cards and filter buttons are rendered by script.js) ============ -->
+    <section id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
+      <p class="section-sub">Real work, from a security-focused hackathon prototype to tools that are live on the web.</p>
+
+      <ul id="project-filters" class="filters" aria-label="Filter projects by category"></ul>
+      <p id="project-status" class="status" role="status" aria-live="polite"></p>
+
+      <ul id="project-grid" class="project-grid">
+        <!-- Project cards are generated by renderProjects() from the `projects` array in script.js -->
+      </ul>
+      <noscript><p class="note">Projects load with JavaScript. You can also browse everything on <a href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">my GitHub</a>.</p></noscript>
+    </section>
+
+    <!-- ============ Credentials ============ -->
+    <section id="credentials" aria-labelledby="credentials-title">
+      <h2 id="credentials-title">Certifications &amp; Credentials</h2>
+      <p class="section-sub">Cloud, Linux and AI training, plus hackathons, open source and security participation. IDs are listed so each one can be verified with its issuer.</p>
+
+      <h3 class="group-title">Cloud &amp; Linux</h3>
+      <ul class="cert-grid">
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Certification</p>
+            <h4>AWS Certified Data Engineer – Associate</h4>
+            <p class="issuer">AWS</p>
+            <p class="meta">Issued May 5, 2026 · Valid until May 5, 2029</p>
+            <p class="meta">Validation: <code>0347c8328cb34942a2764d4035f22857</code></p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Certification</p>
+            <h4>AWS Certified Cloud Practitioner</h4>
+            <p class="issuer">AWS</p>
+            <p class="meta">Issued March 7, 2026 · Valid until March 7, 2029</p>
+            <p class="meta">Validation: <code>cfa2229a40a0414dbc7271b3d6b50f1c</code></p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Training</p>
+            <h4>Red Hat Training: Getting Started with Linux Fundamentals (RH104 - RHA), Version 9.1</h4>
+            <p class="issuer">Red Hat</p>
+          </article>
+        </li>
+      </ul>
+
+      <h3 class="group-title">AI &amp; Data</h3>
+      <ul class="cert-grid">
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Certification</p>
+            <h4>Artificial Intelligence under the Xiaomi Edge NextGen Scholar Program</h4>
+            <p class="issuer">BharatCares / SMEC Trust &amp; Xiaomi India</p>
+            <p class="meta">80-hour program</p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Course</p>
+            <h4>The Bharat AI Initiative in collaboration with OpenAI</h4>
+            <p class="issuer">HCL GUVI</p>
+            <p class="meta">Issued Oct 25, 2026</p>
+            <p class="meta">Cert ID: <code>f9V24tQ7D3247yu912</code></p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Course</p>
+            <h4>Foundations to Advanced Systems: LLMs for Product Managers</h4>
+            <p class="issuer">Product Space</p>
+            <p class="meta">Issued Nov 11, 2026</p>
+            <p class="meta">Cert ID: <code>PSCERT-C-RDCWFR</code></p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Credential</p>
+            <h4>AI Applications (Earn a credential)</h4>
+            <p class="issuer">IBM SkillsBuild</p>
+            <p class="meta">Completed Nov 9, 2026</p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Course</p>
+            <h4>Foundational Course on Applied Machine Learning and AI</h4>
+            <p class="issuer">CII</p>
+          </article>
+        </li>
+      </ul>
+
+      <h3 class="group-title">Hackathons, Open Source &amp; Security</h3>
+      <ul class="cert-grid">
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Open source</p>
+            <h4>Open Source Contribution: AI use case project on IBM Db2 (PR #83)</h4>
+            <p class="issuer">Db2Hack 2026 · IBM Db2 TechX Summit, GL Bajaj Group of Institutions, Mathura</p>
+            <p class="meta">Nov 13, 2026 · @GURUBAKSHYADAV-71218</p>
+            <p class="meta">Cert No: <code>TX26-PRC-0031-E827</code></p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Hackathon</p>
+            <h4>Aveeranex Innovate Online Hackathon: Finale Round</h4>
+            <p class="issuer">Aveeranex · Team Nandighosh</p>
+            <p class="meta">Issued Nov 22, 2026</p>
+            <p class="meta">Cert ID: <code>AVX-2026-NOV-6954</code></p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Hackathon</p>
+            <h4>Data Analytics Hackathon: Certificate of Participation</h4>
+            <p class="issuer">Gradient Learnings</p>
+            <p class="meta">Issued Nov 24, 2026</p>
+          </article>
+        </li>
+        <li class="reveal">
+          <article class="card cert">
+            <p class="tag">Security</p>
+            <h4>FCube Bug Bounty Participation</h4>
+            <p class="issuer">Oronzo LLP · Nov 6–8, 2026</p>
+            <p class="meta">Issued Nov 12, 2026</p>
+            <p class="meta">Cert No: <code>CERT-2026-40EC57179C</code></p>
+          </article>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ Contact ============ -->
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Let’s build something useful together.</h2>
+      <p>I’m open to conversations about projects, collaboration and opportunities. The quickest way to reach me is through the profiles below.</p>
       <ul class="contact-links">
-        <li><a href="https://github.com/gurubaksh-yadav" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/gurubaksh-yadav/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a class="btn btn-primary" href="mailto:gurubakshyadav71218@gmail.com">Email Me</a></li>
+        <li><a class="btn btn-ghost" href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a class="btn btn-ghost" href="https://www.linkedin.com/in/gurubakshyadav/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a class="btn btn-ghost" href="https://leetcode.com/u/gurubakshyadav/" target="_blank" rel="noopener noreferrer">LeetCode</a></li>
+        <li><a class="btn btn-ghost" href="https://www.geeksforgeeks.org/profile/gurubakshyadav?tab=activity" target="_blank" rel="noopener noreferrer">GeeksforGeeks</a></li>
       </ul>
+      <p class="direct">Or write to me at <a href="mailto:gurubakshyadav71218@gmail.com">gurubakshyadav71218@gmail.com</a></p>
     </section>
+
   </main>
 
-  <footer>
-    <p>© 2026 Gurubaksh Yadav · CHARAIVETI, CHARAIVETI</p>
+  <!-- ============ Footer ============ -->
+  <footer class="site-footer">
+    <p>© 2026 Gurubaksh Yadav</p>
+    <nav aria-label="Footer links">
+      <ul>
+        <li><a href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/gurubakshyadav/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://leetcode.com/u/gurubakshyadav/" target="_blank" rel="noopener noreferrer">LeetCode</a></li>
+        <li><a href="https://www.geeksforgeeks.org/profile/gurubakshyadav?tab=activity" target="_blank" rel="noopener noreferrer">GeeksforGeeks</a></li>
+      </ul>
+    </nav>
   </footer>
 
+  <script src="script.js"></script>
 </body>
 </html>
