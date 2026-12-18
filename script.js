@@ -1,6 +1,9 @@
 /* ==========================================================================
    Gurubaksh Yadav | Portfolio: script.js
-   1. Project data   2. Rendering   3. Filters   4. Mobile menu   5. Init
+   1. Project data   2. Rendering   3. Filters   4. Mobile menu
+   5. Theme toggle (dark / light, saved in localStorage)
+   6. Live GitHub repos (fetch + language filter + error handling)
+   7. Init
    ========================================================================== */
 'use strict';
 
@@ -224,9 +227,459 @@ function initMenu() {
   });
 }
 
-/* ---------- 5. Init ---------- */
+/* ---------- 5. Theme toggle (dark / light) ----------
+   The saved theme is applied by a tiny inline script at the top of <body> so there is
+   no flash on load. This code keeps the button in sync and handles clicks. */
+
+const THEME_KEY = 'theme';
+
+function getTheme() {
+  return document.body.classList.contains('light') ? 'light' : 'dark';
+}
+
+function applyTheme(theme) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  document.body.classList.remove('dark', 'light');
+  document.body.classList.add(next);
+
+  /* Button label describes what the click will do */
+  const button = document.getElementById('theme-toggle');
+  if (button) {
+    const label = next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+  }
+
+  /* Keep the browser UI colour (mobile address bar) in step with the theme */
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', next === 'dark' ? '#24080C' : '#FAF4EC');
+}
+
+function initTheme() {
+  const button = document.getElementById('theme-toggle');
+  applyTheme(getTheme());                       // sync the button with the class already on <body>
+  if (!button) return;
+
+  button.addEventListener('click', function () {
+    const next = getTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);    // remember the choice
+    } catch (error) {
+      /* Storage can be blocked (private mode); the theme still works for this visit */
+    }
+  });
+}
+
+/* ---------- 6. Live GitHub repos ----------
+   Shows a hand-picked set of 11 repositories (6 featured + 5 behind "Explore more").
+   The list is fetched from the GitHub API and cached in sessionStorage for 10 minutes,
+   so refreshing the page does not use up GitHub's request limit. */
+
+const GITHUB_USER = 'GURUBAKSHYADAV-71218';
+const REPOS_URL = 'https://api.github.com/users/' + GITHUB_USER + '/repos?per_page=100&sort=updated';
+
+const REPO_CACHE_KEY = 'repos-cache-v1';
+const REPO_CACHE_MS = 10 * 60 * 1000;     // 10 minutes
+
+/* The repositories to show, in this order.
+   FEATURED_REPOS appear straight away; MORE_REPOS stay hidden behind "Explore more".
+   Names are matched to the GitHub API results (ignoring upper/lower case). */
+const FEATURED_REPOS = ['Pragya', 'Remission', 'HackJudge', 'Tathya', 'optiflip', 'voiceops-2026'];
+const MORE_REPOS = ['paylense', 'connect-X', 'IBM_Db2_TechX_Project_Submission', 'Nullpoint', 'OrbitHold-Customer-Churn-Platform'];
+
+let allRepos = [];          // the curated repos (each has a .group of 'featured' or 'more')
+let repoLanguage = 'all';   // current language filter
+let repoSort = 'featured';  // current sort order
+let moreOpen = false;       // is "Explore more" expanded?
+let repoFetchedAt = 0;      // when the data was fetched (ms)
+let repoFromCache = false;  // true when the list came from sessionStorage
+
+/* ----- sessionStorage cache (every call is wrapped: storage can be blocked) ----- */
+
+/* Keep only the fields the cards use, so the cached copy stays small */
+function slimRepo(repo) {
+  return {
+    name: repo.name,
+    html_url: repo.html_url,
+    homepage: repo.homepage,
+    description: repo.description,
+    language: repo.language,
+    stargazers_count: repo.stargazers_count,
+    forks_count: repo.forks_count,
+    fork: repo.fork,
+    pushed_at: repo.pushed_at,
+    updated_at: repo.updated_at
+  };
+}
+
+function readRepoCache() {
+  try {
+    const raw = sessionStorage.getItem(REPO_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    const fresh = cached && Array.isArray(cached.data) && (Date.now() - cached.time) < REPO_CACHE_MS;
+    return fresh ? cached : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function writeRepoCache(data) {
+  try {
+    sessionStorage.setItem(REPO_CACHE_KEY, JSON.stringify({ time: Date.now(), data: data.map(slimRepo) }));
+  } catch (error) { /* storage full or blocked: the page works without a cache */ }
+}
+
+function clearRepoCache() {
+  try { sessionStorage.removeItem(REPO_CACHE_KEY); } catch (error) { /* ignore */ }
+}
+
+/* ----- page states ----- */
+
+/* Show only one of: loading message, error box, or the repo list */
+function setRepoState(state) {
+  const status = document.getElementById('repo-status');
+  const error = document.getElementById('repo-error');
+  const controls = document.getElementById('repo-controls');
+  const grid = document.getElementById('repo-grid');
+
+  if (status) {
+    status.hidden = state !== 'loading';
+    status.classList.toggle('loading', state === 'loading');
+    if (state === 'loading') status.textContent = 'Loading repositories...';
+  }
+  if (error) error.hidden = state !== 'error';
+  if (controls) controls.hidden = state !== 'ready';
+
+  /* Clear both grids and hide the "Explore more" area whenever the list is not ready */
+  if (state !== 'ready') {
+    if (grid) grid.innerHTML = '';
+    const moreGrid = document.getElementById('repo-grid-more');
+    const moreRow = document.getElementById('repo-more-row');
+    if (moreGrid) { moreGrid.innerHTML = ''; moreGrid.hidden = true; }
+    if (moreRow) moreRow.hidden = true;
+  }
+}
+
+function showRepoError(message) {
+  const text = document.getElementById('repo-error-text');
+  if (text) text.textContent = message;
+  setRepoState('error');
+}
+
+/* Turn a failed request into a friendly, specific message */
+function describeRepoError(error) {
+  if (error && error.name === 'AbortError') {
+    return 'GitHub took too long to respond. Please check your connection and try again.';
+  }
+  if (error && error.status === 403) {
+    return 'GitHub is limiting requests from this network right now. Please try again in a little while.';
+  }
+  if (error && error.status === 404) {
+    return 'I couldn’t find that GitHub profile.';
+  }
+  if (error && error.status) {
+    return 'GitHub returned an unexpected response (' + error.status + '). Please try again.';
+  }
+  return 'I couldn’t reach GitHub right now. Please check your connection and try again.';
+}
+
+/* Pick the curated repositories out of everything GitHub returned.
+   Exact name first; if a name is not found, accept a repo whose name starts with it
+   (for example "paylense" also matches "paylense-analytics"). */
+function curateRepos(data) {
+  function find(name) {
+    const key = name.toLowerCase();
+    return data.find(function (repo) { return repo.name.toLowerCase() === key; }) ||
+           data.find(function (repo) { return repo.name.toLowerCase().startsWith(key); });
+  }
+
+  const missing = [];
+  function pick(names, group) {
+    return names.map(function (name) {
+      const repo = find(name);
+      if (!repo) missing.push(name);
+      return repo ? Object.assign({}, repo, { group: group }) : null;
+    }).filter(Boolean);
+  }
+
+  const curated = pick(FEATURED_REPOS, 'featured').concat(pick(MORE_REPOS, 'more'));
+  if (missing.length > 0) console.warn('Repos not found on GitHub (check the names):', missing.join(', '));
+
+  if (curated.length > 0) return curated;
+
+  /* Safety net: if none of the names matched, show the 11 most recently updated repos instead */
+  return data.slice(0, 11).map(function (repo, index) {
+    return Object.assign({}, repo, { group: index < 6 ? 'featured' : 'more' });
+  });
+}
+
+/* Use a list of repos (fresh from GitHub or from the cache) and draw the section */
+function showRepos(data, fetchedAt, fromCache) {
+  allRepos = curateRepos(data);
+
+  if (allRepos.length === 0) {
+    showRepoError('No public repositories were found on this GitHub profile yet. Please try again in a moment.');
+    return;
+  }
+
+  repoFetchedAt = fetchedAt;
+  repoFromCache = fromCache;
+  populateLanguageOptions();
+  setRepoState('ready');
+  renderRepos();
+}
+
+/* Load the repos. Uses the 10-minute cache unless refresh is true (Refresh and Try again buttons). */
+async function loadRepos(refresh) {
+  setRepoState('loading');
+
+  if (refresh) {
+    clearRepoCache();
+  } else {
+    const cached = readRepoCache();
+    if (cached) {
+      showRepos(cached.data, cached.time, true);
+      return;
+    }
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, 10000);   // give up after 10 seconds
+
+  try {
+    const response = await fetch(REPOS_URL, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      const failure = new Error('GitHub request failed');
+      failure.status = response.status;
+      throw failure;
+    }
+
+    const data = await response.json();
+    const list = Array.isArray(data) ? data : [];
+
+    if (list.length > 0) writeRepoCache(list);    // never cache an empty answer
+    showRepos(list, Date.now(), false);
+
+    /* The buttons that triggered a reload were hidden while loading: return keyboard focus */
+    if (refresh) {
+      const refreshButton = document.getElementById('repo-refresh');
+      if (refreshButton && !refreshButton.closest('[hidden]')) refreshButton.focus({ preventScroll: true });
+    }
+  } catch (error) {
+    console.warn('GitHub repos could not be loaded:', error.message || error);
+    allRepos = [];
+    showRepoError(describeRepoError(error));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ----- language filter, cards, rendering ----- */
+
+/* Repos without a language count as "Other" */
+function repoLang(repo) {
+  return repo.language || 'Other';
+}
+
+/* Fill the language <select> from the unique languages in the curated repos */
+function populateLanguageOptions() {
+  const select = document.getElementById('repo-language');
+  if (!select) return;
+
+  const languages = Array.from(new Set(allRepos.map(repoLang))).sort(function (a, b) {
+    if (a === 'Other') return 1;                  // keep "Other" last
+    if (b === 'Other') return -1;
+    return a.localeCompare(b);
+  });
+
+  select.innerHTML = '';
+  const all = createEl('option', '', 'All Languages');
+  all.value = 'all';
+  select.appendChild(all);
+
+  languages.forEach(function (language) {
+    const option = createEl('option', '', language);
+    option.value = language;
+    select.appendChild(option);
+  });
+
+  /* If the previous language no longer exists after a reload, fall back to All */
+  if (!languages.includes(repoLanguage)) repoLanguage = 'all';
+  select.value = repoLanguage;
+}
+
+function formatRepoDate(isoString) {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+/* GitHub "homepage" values are free text: only accept something that is a real web address */
+function safeHomepage(value) {
+  if (!value || typeof value !== 'string') return '';
+  const text = value.trim();
+  const candidate = /^https?:\/\//i.test(text) ? text : 'https://' + text;
+  try {
+    const url = new URL(candidate);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname.includes('.') ? url.href : '';
+  } catch (error) {
+    return '';
+  }
+}
+
+function buildRepoCard(repo) {
+  const item = createEl('li', 'reveal');
+  const card = createEl('article', 'card repo');
+
+  const heading = createEl('h3');
+  /* A zero-width space after each underscore lets very long names wrap at the underscores */
+  const nameLink = createEl('a', '', repo.name.replace(/_/g, '_\u200b'));
+  nameLink.href = repo.html_url;
+  nameLink.target = '_blank';
+  nameLink.rel = 'noopener noreferrer';
+  heading.appendChild(nameLink);
+  card.appendChild(heading);
+
+  /* Null descriptions get a friendly fallback */
+  card.appendChild(createEl('p', '', repo.description || 'No description yet'));
+
+  const meta = createEl('ul', 'repo-meta');
+  meta.appendChild(createEl('li', 'lang', repoLang(repo)));
+  meta.appendChild(createEl('li', '', '★ ' + (repo.stargazers_count || 0)));
+  const forks = repo.forks_count || 0;
+  meta.appendChild(createEl('li', '', forks + (forks === 1 ? ' fork' : ' forks')));
+  const updated = formatRepoDate(repo.pushed_at || repo.updated_at);
+  if (updated) meta.appendChild(createEl('li', '', 'Updated ' + updated));
+  card.appendChild(meta);
+
+  const links = createEl('p', 'repo-links');
+  const repoLink = createEl('a', '', 'View on GitHub →');
+  repoLink.href = repo.html_url;
+  repoLink.target = '_blank';
+  repoLink.rel = 'noopener noreferrer';
+  links.appendChild(repoLink);
+
+  const homepage = safeHomepage(repo.homepage);          // only shown when the repo has one
+  if (homepage) {
+    const siteLink = createEl('a', '', 'Live site →');
+    siteLink.href = homepage;
+    siteLink.target = '_blank';
+    siteLink.rel = 'noopener noreferrer';
+    links.appendChild(siteLink);
+  }
+  card.appendChild(links);
+
+  item.appendChild(card);
+  return item;
+}
+
+/* Sort a list. "featured" keeps the order I chose above. */
+function sortRepos(list) {
+  const copy = list.slice();
+  if (repoSort === 'featured') return copy;
+  return copy.sort(function (a, b) {
+    if (repoSort === 'stars' && (b.stargazers_count || 0) !== (a.stargazers_count || 0)) {
+      return (b.stargazers_count || 0) - (a.stargazers_count || 0);
+    }
+    return new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at);
+  });
+}
+
+/* Filter by language, sort, then render both groups.
+   Clears each grid first so cards never duplicate. */
+function renderRepos() {
+  const grid = document.getElementById('repo-grid');
+  const moreGrid = document.getElementById('repo-grid-more');
+  const moreRow = document.getElementById('repo-more-row');
+  const moreButton = document.getElementById('repo-more-toggle');
+  const status = document.getElementById('repo-status');
+  if (!grid || !moreGrid) return;
+
+  const matching = allRepos.filter(function (repo) {
+    return repoLanguage === 'all' || repoLang(repo) === repoLanguage;
+  });
+  const featured = sortRepos(matching.filter(function (repo) { return repo.group === 'featured'; }));
+  const more = sortRepos(matching.filter(function (repo) { return repo.group === 'more'; }));
+
+  /* If the chosen language only exists in the hidden group, show that group straight away */
+  const showMore = more.length > 0 && (moreOpen || featured.length === 0);
+
+  grid.innerHTML = '';
+  featured.forEach(function (repo) { grid.appendChild(buildRepoCard(repo)); });
+
+  moreGrid.innerHTML = '';
+  if (showMore) more.forEach(function (repo) { moreGrid.appendChild(buildRepoCard(repo)); });
+  moreGrid.hidden = !showMore;
+
+  if (moreRow && moreButton) {
+    moreRow.hidden = more.length === 0 || featured.length === 0;
+    moreButton.setAttribute('aria-expanded', String(showMore));
+    moreButton.textContent = showMore
+      ? 'Show fewer repositories'
+      : 'Explore ' + more.length + ' more ' + (more.length === 1 ? 'repository' : 'repositories');
+  }
+
+  if (status) {
+    const shown = featured.length + (showMore ? more.length : 0);
+    let text = matching.length === 0
+      ? 'No repositories match this language.'
+      : 'Showing ' + shown + ' of ' + allRepos.length + ' repositories';
+
+    /* Be open about cached data */
+    if (repoFromCache) {
+      const minutes = Math.floor((Date.now() - repoFetchedAt) / 60000);
+      text += minutes < 1 ? ' · saved copy from just now' : ' · saved copy from ' + minutes + ' min ago';
+    }
+
+    status.hidden = false;
+    status.classList.remove('loading');
+    status.textContent = text;
+  }
+}
+
+function initRepos() {
+  const languageSelect = document.getElementById('repo-language');
+  const sortSelect = document.getElementById('repo-sort');
+  const refresh = document.getElementById('repo-refresh');
+  const retry = document.getElementById('repo-retry');
+  const moreButton = document.getElementById('repo-more-toggle');
+  if (!document.getElementById('repo-grid')) return;
+
+  if (languageSelect) {
+    languageSelect.addEventListener('change', function () {
+      repoLanguage = languageSelect.value;
+      renderRepos();
+    });
+  }
+  if (sortSelect) {
+    sortSelect.addEventListener('change', function () {
+      repoSort = sortSelect.value;
+      renderRepos();
+    });
+  }
+  if (moreButton) {
+    moreButton.addEventListener('click', function () {
+      moreOpen = !moreOpen;
+      renderRepos();
+    });
+  }
+  if (refresh) refresh.addEventListener('click', function () { loadRepos(true); });   // skip the cache
+  if (retry) retry.addEventListener('click', function () { loadRepos(true); });
+
+  loadRepos(false);
+}
+
+/* ---------- 7. Init ---------- */
 renderFilters();
 renderProjects();
 initMenu();
+initTheme();
+initRepos();
 
 console.log('script.js loaded: portfolio is ready.');
