@@ -23,6 +23,13 @@
   --glow: rgba(216, 164, 111, 0.30);
   --shade: rgba(0, 0, 0, 0.38);
   --header-glass: rgba(36, 8, 12, 0.78);
+  --ambient: rgba(216, 164, 111, 0.14);       /* soft gold light in the page background */
+  --chip-bg: rgba(0, 0, 0, 0.2);
+
+  /* The GY emblem is always a dark burgundy badge with gold, in both themes */
+  --emblem-bg: #360E15;
+  --emblem-gold: #D8A46F;
+  --emblem-glow: rgba(216, 164, 111, 0.30);
 
   --gutter: clamp(1.25rem, 4vw, 2rem);
   --section-space: clamp(3.25rem, 8vw, 6rem);
@@ -30,7 +37,53 @@
   --header-h: 4rem;
 }
 
+/* ---------- 1b. Themes ----------
+   Dark is the default (the :root values above). body.light swaps the palette tokens only,
+   so every component restyles itself automatically. */
+body.dark {
+  color-scheme: dark;
+}
+
+body.light {
+  color-scheme: light;
+  --bg-color: #FAF4EC;                 /* warm ivory */
+  --surface-color: #F0E0CE;            /* soft parchment */
+  --text-color: #2B0A10;               /* deep burgundy ink */
+  --accent-color: #85541A;             /* deep gold, readable on ivory */
+
+  --text-muted: rgba(43, 10, 16, 0.78);
+  --line: rgba(133, 84, 26, 0.38);
+  --glow: rgba(133, 84, 26, 0.22);
+  --shade: rgba(60, 20, 10, 0.16);
+  --header-glass: rgba(250, 244, 236, 0.82);
+  --ambient: rgba(133, 84, 26, 0.10);
+  --chip-bg: rgba(133, 84, 26, 0.08);
+}
+
+[hidden] {
+  display: none !important;
+}
+
 /* ---------- 2. Base ---------- */
+/* Themed text selection and no blue tap flash, so highlights stay burgundy and gold */
+::selection {
+  background-color: var(--accent-color);
+  color: var(--bg-color);
+}
+
+a,
+button,
+label,
+summary,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 *,
 *::before,
 *::after {
@@ -50,6 +103,8 @@ body {
   font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
   line-height: 1.7;
   overflow-wrap: break-word;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  accent-color: var(--accent-color);          /* themes native controls in either theme */
 }
 
 /* Layered ambient lighting behind all content */
@@ -60,7 +115,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(55rem 32rem at 88% -6%, rgba(216, 164, 111, 0.14), transparent 62%),
+    radial-gradient(55rem 32rem at 88% -6%, var(--ambient), transparent 62%),
     radial-gradient(48rem 38rem at 4% 12%, var(--surface-color), transparent 66%),
     radial-gradient(42rem 30rem at 50% 112%, var(--surface-color), transparent 70%);
 }
@@ -95,11 +150,13 @@ a {
   color: var(--accent-color);
 }
 
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--accent-color);
+/* Visible keyboard focus on every interactive element */
+:where(a, button, input, textarea, summary):focus-visible {
+  outline: 3px solid var(--accent-color);
   outline-offset: 3px;
+}
+
+:where(a, summary):focus-visible {
   border-radius: 4px;
 }
 
@@ -168,6 +225,50 @@ code {
 .brand span {
   font-family: var(--font-main);
   font-size: 1rem;
+}
+
+/* Group for theme toggle + hamburger */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent-color);
+  background-color: var(--surface-color);
+  transform: translateY(-1px);
+}
+
+/* Theme icon drawn with a mask so it takes the accent colour: sun in dark mode, moon in light mode */
+.theme-icon {
+  display: block;
+  width: 1.3rem;
+  height: 1.3rem;
+  background-color: var(--accent-color);
+  -webkit-mask: var(--icon-sun) center / contain no-repeat;
+  mask: var(--icon-sun) center / contain no-repeat;
+  --icon-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+  --icon-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E");
+}
+
+body.light .theme-icon {
+  -webkit-mask-image: var(--icon-moon);
+  mask-image: var(--icon-moon);
 }
 
 /* Hamburger button: visible on mobile only (hidden again at 48rem and up) */
@@ -343,10 +444,10 @@ section + section {
   width: clamp(12.5rem, 60vw, 15rem);
   aspect-ratio: 1;
   margin: 0;
-  border: 1px solid var(--accent-color);
+  border: 1px solid var(--emblem-gold);
   border-radius: 50%;
-  background-color: var(--surface-color);
-  box-shadow: 0 0 45px var(--glow);
+  background-color: var(--emblem-bg);
+  box-shadow: 0 0 45px var(--emblem-glow);
 }
 
 .emblem svg {
@@ -357,7 +458,7 @@ section + section {
 }
 
 .emblem text {
-  fill: var(--accent-color);
+  fill: var(--emblem-gold);
   font-family: var(--font-main);
   font-size: 15px;
   font-weight: 700;
@@ -372,9 +473,9 @@ section + section {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  border: 2px solid var(--accent-color);
+  border: 2px solid var(--emblem-gold);
   object-fit: cover;
-  box-shadow: 0 0 28px var(--glow);
+  box-shadow: 0 0 28px var(--emblem-glow);
 }
 
 /* ---------- 6. Cards and chips ---------- */
@@ -430,7 +531,7 @@ section + section {
   padding: 0.25rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: var(--chip-bg);
   font-size: 0.88rem;
   transition: border-color 0.25s ease, color 0.25s ease;
 }
@@ -544,7 +645,7 @@ section + section {
 details {
   border: 1px solid var(--line);
   border-radius: 10px;
-  background-color: rgba(0, 0, 0, 0.18);
+  background-color: var(--chip-bg);
   padding: 0.6rem 1rem;
 }
 
@@ -570,6 +671,229 @@ details li + li {
 }
 
 details li::marker {
+  color: var(--accent-color);
+}
+
+/* ---------- 8b. GitHub repos ---------- */
+.repo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: min(14rem, 100%);
+}
+
+.field-action {
+  align-self: end;
+  min-width: 0;
+}
+
+.field-action .btn {
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  cursor: pointer;
+}
+
+.field label {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 2.2rem 0.5rem 0.9rem;
+  background-color: var(--surface-color);
+  color: var(--text-color);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+
+select:hover,
+select:focus-visible {
+  border-color: var(--accent-color);
+  outline: none;
+}
+
+select:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-color);
+}
+
+.status.loading::before {
+  content: "";
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.6rem;
+  vertical-align: -0.12em;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.repo-error {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--accent-color);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background-color: var(--surface-color);
+}
+
+.repo-error .actions {
+  margin-top: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.repo-grid {
+  margin-top: 1.5rem;
+}
+
+.more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.75rem;
+}
+
+.more-row .btn {
+  cursor: pointer;
+}
+
+.repo-all {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.repo-all a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.repo-all a:hover {
+  text-decoration: underline;
+}
+
+.repo h3 {
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.repo h3 a {
+  text-decoration: none;
+}
+
+.repo h3 a:hover {
+  text-decoration: underline;
+}
+
+.repo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.repo-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.repo-meta .lang::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--accent-color);
+}
+
+.repo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+.repo-links a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.repo-links a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 8c. Open source certificate (original) ---------- */
+.oss-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  margin-top: 2rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background-image: linear-gradient(160deg, var(--surface-color), var(--bg-color));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px var(--shade);
+}
+
+.oss-cert {
+  margin: 0;
+}
+
+.oss-cert a {
+  display: block;
+  border: 1px solid var(--accent-color);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: 0 10px 28px var(--shade), 0 0 24px var(--glow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.oss-cert a:hover {
+  transform: translateY(-4px);
+}
+
+.oss-cert img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.oss-cert figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.oss-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.6rem;
+}
+
+.oss-copy h3 {
   color: var(--accent-color);
 }
 
@@ -652,6 +976,8 @@ details li::marker {
 }
 
 .site-footer a {
+  display: inline-block;
+  padding: 0.5rem 0.25rem;          /* larger tap target */
   text-decoration: none;
 }
 
@@ -725,9 +1051,14 @@ details li::marker {
     box-shadow: none;
   }
 
+  .primary-nav {
+    margin-left: auto;
+    margin-right: 1.25rem;
+  }
+
   .primary-nav ul {
     display: flex;
-    gap: 1.5rem;
+    gap: clamp(0.9rem, 1.8vw, 1.5rem);
   }
 
   .primary-nav a {
@@ -767,6 +1098,12 @@ details li::marker {
 
   .project-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oss-feature {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2.25rem;
   }
 
   .site-footer {
