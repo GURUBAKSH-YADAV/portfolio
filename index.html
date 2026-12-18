@@ -4,13 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Portfolio of Gurubaksh Yadav, a Software Engineering student building web applications, developer tools, data systems and security/AI prototypes.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Gurubaksh Yadav">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gurubaksh Yadav | Software Engineering Student">
+  <meta property="og:description" content="Web applications, developer tools, data systems and security/AI prototypes by Gurubaksh Yadav.">
   <meta name="theme-color" content="#24080C">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23360E15'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23D8A46F'%3EGY%3C/text%3E%3C/svg%3E">
+  <meta name="color-scheme" content="dark light">
   <title>Gurubaksh Yadav | Software Engineering Student</title>
   <link rel="stylesheet" href="style.css">
   <!-- If JavaScript is off, keep the mobile menu and projects message usable -->
   <noscript><style>#primary-nav { display: block !important; } #menu-toggle { display: none !important; }</style></noscript>
 </head>
 <body>
+  <!-- Apply the saved theme immediately, before any content is painted (no flash). Defaults to dark. -->
+  <script>
+    (function () {
+      var theme = 'dark';
+      try { if (localStorage.getItem('theme') === 'light') theme = 'light'; } catch (e) { /* storage blocked: keep default */ }
+      document.body.classList.add(theme);
+    })();
+  </script>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -21,22 +36,30 @@
       <span>Gurubaksh Yadav</span>
     </a>
 
-    <!-- Hamburger: visible on mobile only, toggles .open on #primary-nav (see script.js) -->
-    <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
-      <span class="bar"></span>
-      <span class="bar"></span>
-      <span class="bar"></span>
-    </button>
-
     <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#github-repos">GitHub</a></li>
         <li><a href="#credentials">Credentials</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+
+    <div class="header-controls">
+      <!-- Theme toggle: switches body.dark / body.light and saves the choice (see script.js) -->
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+
+      <!-- Hamburger: visible on mobile only, toggles .open on #primary-nav (see script.js) -->
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </div>
   </header>
 
   <main id="main">
@@ -121,10 +144,84 @@
       <noscript><p class="note">Projects load with JavaScript. You can also browse everything on <a href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">my GitHub</a>.</p></noscript>
     </section>
 
+    <!-- ============ Live GitHub repos (fetched in script.js) ============ -->
+    <section id="github-repos" aria-labelledby="repos-title">
+      <h2 id="repos-title">My GitHub Repos</h2>
+      <p class="section-sub">Live from my GitHub profile: a hand-picked set of repositories, with the stars and activity fetched fresh each visit.</p>
+
+      <div id="repo-controls" class="repo-controls" hidden>
+        <div class="field">
+          <label for="repo-language">Language</label>
+          <select id="repo-language">
+            <option value="all">All Languages</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="repo-sort">Sort by</label>
+          <select id="repo-sort">
+            <option value="featured">Featured order</option>
+            <option value="updated">Recently updated</option>
+            <option value="stars">Most stars</option>
+          </select>
+        </div>
+        <div class="field field-action">
+          <button id="repo-refresh" class="btn btn-ghost" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <p id="repo-status" class="status loading" role="status" aria-live="polite">Loading repositories...</p>
+
+      <div id="repo-error" class="repo-error" role="alert" hidden>
+        <p id="repo-error-text"></p>
+        <p class="actions">
+          <button id="repo-retry" class="btn btn-primary" type="button">Try again</button>
+          <a class="btn btn-ghost" href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">Open GitHub profile</a>
+        </p>
+      </div>
+
+      <!-- Six featured repositories -->
+      <ul id="repo-grid" class="project-grid repo-grid"></ul>
+
+      <!-- The rest stay hidden until "Explore more" is pressed -->
+      <p id="repo-more-row" class="more-row" hidden>
+        <button id="repo-more-toggle" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="repo-grid-more">Explore more repositories</button>
+      </p>
+      <ul id="repo-grid-more" class="project-grid repo-grid" hidden></ul>
+
+      <p class="repo-all"><a href="https://github.com/GURUBAKSHYADAV-71218?tab=repositories" target="_blank" rel="noopener noreferrer">View my GitHub profile →</a></p>
+      <noscript><p class="note">Repositories load with JavaScript. You can browse them directly on <a href="https://github.com/GURUBAKSHYADAV-71218" target="_blank" rel="noopener noreferrer">my GitHub profile</a>.</p></noscript>
+    </section>
+
+    <!-- ============ Open source contribution (original certificate) ============ -->
+    <section id="open-source" aria-labelledby="oss-title">
+      <h2 id="oss-title">Open Source Contribution</h2>
+      <p class="section-sub">An AI use case project on IBM Db2, submitted as a pull request to Db2Hack 2026.</p>
+
+      <article class="oss-feature">
+        <figure class="oss-cert">
+          <a href="certificates/IBM-Db2-TechX-2026-Open-Source-Contribution.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open the original certificate as a PDF">
+            <img src="images/open-source-certificate.png" width="1755" height="1240" loading="lazy" alt="Certificate of Contribution presented to Gurubaksh Yadav for submitting an AI use case project on IBM Db2 to Db2Hack 2026 as pull request #83, IBM Db2 TechX Summit, GL Bajaj Group of Institutions, Mathura, dated 13 November 2026">
+          </a>
+          <figcaption>Original certificate, as issued.</figcaption>
+        </figure>
+        <div class="oss-copy">
+          <p class="tag">Open source</p>
+          <h3>Db2Hack 2026 · IBM Db2 TechX Summit</h3>
+          <p class="issuer">GL Bajaj Group of Institutions, Mathura</p>
+          <p class="meta">Pull request #83 (@GURUBAKSHYADAV-71218)</p>
+          <p class="meta">Issued Nov 13, 2026</p>
+          <p class="meta">Cert No: <code>TX26-PRC-0031-E827</code></p>
+          <p class="actions">
+            <a class="btn btn-primary" href="certificates/IBM-Db2-TechX-2026-Open-Source-Contribution.pdf" target="_blank" rel="noopener noreferrer">View certificate (PDF)</a>
+          </p>
+        </div>
+      </article>
+    </section>
+
     <!-- ============ Credentials ============ -->
     <section id="credentials" aria-labelledby="credentials-title">
       <h2 id="credentials-title">Certifications &amp; Credentials</h2>
-      <p class="section-sub">Cloud, Linux and AI training, plus hackathons, open source and security participation. IDs are listed so each one can be verified with its issuer.</p>
+      <p class="section-sub">Cloud, Linux and AI training, plus hackathon and security participation. IDs are listed so each one can be verified with its issuer.</p>
 
       <h3 class="group-title">Cloud &amp; Linux</h3>
       <ul class="cert-grid">
@@ -200,17 +297,8 @@
         </li>
       </ul>
 
-      <h3 class="group-title">Hackathons, Open Source &amp; Security</h3>
+      <h3 class="group-title">Hackathons &amp; Security</h3>
       <ul class="cert-grid">
-        <li class="reveal">
-          <article class="card cert">
-            <p class="tag">Open source</p>
-            <h4>Open Source Contribution: AI use case project on IBM Db2 (PR #83)</h4>
-            <p class="issuer">Db2Hack 2026 · IBM Db2 TechX Summit, GL Bajaj Group of Institutions, Mathura</p>
-            <p class="meta">Nov 13, 2026 · @GURUBAKSHYADAV-71218</p>
-            <p class="meta">Cert No: <code>TX26-PRC-0031-E827</code></p>
-          </article>
-        </li>
         <li class="reveal">
           <article class="card cert">
             <p class="tag">Hackathon</p>
@@ -252,6 +340,7 @@
         <li><a class="btn btn-ghost" href="https://www.geeksforgeeks.org/profile/gurubakshyadav?tab=activity" target="_blank" rel="noopener noreferrer">GeeksforGeeks</a></li>
       </ul>
       <p class="direct">Or write to me at <a href="mailto:gurubakshyadav71218@gmail.com">gurubakshyadav71218@gmail.com</a></p>
+
     </section>
 
   </main>
